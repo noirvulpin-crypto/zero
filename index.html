@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Music Card Maker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--line:#ececec;--text:#111;--sub:#8c8c8c;--bg:#fafafa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20;background:rgba(250,250,250,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:10px 14px}
+header h1{font-size:13px;font-weight:800;letter-spacing:.12em;flex:1}
+header small{display:block;font-size:10px;font-weight:500;letter-spacing:0;color:var(--sub);margin-top:2px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text);white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:#111;color:#fff;border-color:#111}
+.btn.full{width:100%;padding:12px}
+.wrap{max-width:1100px;margin:0 auto;padding:14px;display:grid;gap:14px}
+@media(min-width:860px){.wrap{grid-template-columns:1fr 390px;align-items:start}.stage{position:sticky;top:64px}}
+.stage{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;justify-content:center}
+canvas{max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:4px;box-shadow:0 2px 18px rgba(0,0,0,.07);touch-action:none;display:block}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;padding:14px 0;font:inherit;font-size:13px;color:var(--sub);font-weight:600;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--text);border-color:var(--text)}
+.sec{display:none;padding:18px;gap:18px;flex-direction:column}
+.sec.on{display:flex}
+.t{font-size:12px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;margin-bottom:8px}
+.t b{color:var(--text);font-weight:600}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;color:var(--text);outline:none}
+input[type=text]:focus,textarea:focus{border-color:#bbb}
+textarea{resize:vertical;min-height:64px;line-height:1.5}
+input[type=range]{width:100%;accent-color:#111}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:#f3f3f3;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font:inherit;font-size:12.5px;font-weight:600;color:var(--sub);cursor:pointer}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.drop{border:1.5px dashed #d8d8d8;border-radius:14px;padding:22px 12px;text-align:center;font-size:13px;color:var(--sub);cursor:pointer;line-height:1.6;display:block}
+.drop.over{border-color:#111;color:#111}
+.drop input{display:none}
+.hint{font-size:11.5px;color:var(--sub);line-height:1.65}
+.colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{width:28px;height:28px;border-radius:50%;border:1px solid #ddd;cursor:pointer}
+input[type=color]{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.stk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.stk button{border:1px solid var(--line);background:#fff;border-radius:10px;aspect-ratio:1;font-size:18px;cursor:pointer}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:#111}
+.editor{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:16px}
+.empty{font-size:12.5px;color:var(--sub);text-align:center;padding:10px 0}
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.on{display:flex}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:14px}
+.box h3{font-size:15px;font-weight:700}
+.bar{height:4px;background:#eee;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#111;transition:width .2s}
+.box video{width:100%;max-height:52vh;border-radius:10px;background:#f3f3f3}
+.fname{font-size:12.5px;color:var(--text);word-break:break-all}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MUSIC CARD MAKER<small>작성 내용은 이 브라우저에 자동 저장돼요</small></h1>
+  <button class="btn" id="resetBtn">새로 쓰기</button>
+  <button class="btn" id="pngBtn">PNG</button>
+  <button class="btn dark" id="vidBtn">영상 저장</button>
+</header>
+
+<div class="wrap">
+  <div class="stage"><canvas id="cv" width="1080" height="1350"></canvas></div>
+
+  <div class="panel">
+    <div class="tabs">
+      <button data-tab="photo" class="on">사진</button>
+      <button data-tab="music">음악</button>
+      <button data-tab="el">글·스티커</button>
+      <button data-tab="style">꾸미기</button>
+    </div>
+
+    <!-- 사진 -->
+    <div class="sec on" id="tab-photo">
+      <label class="drop" id="photoDrop">
+        <input type="file" id="photoInput" accept="image/*">
+        <span id="photoLabel">클릭해서 사진 넣기<br>또는 이미지를 끌어다 놓기</span>
+      </label>
+      <div>
+        <div class="t">사진 확대 <b id="zoomV">100%</b></div>
+        <input type="range" id="zoom" min="1" max="3" step="0.01">
+        <p class="hint" style="margin-top:6px">미리보기에서 사진을 끌면 보이는 부분을 옮길 수 있어요.</p>
+      </div>
+      <div>
+        <div class="t">비율</div>
+        <div class="seg" id="ratioSeg">
+          <button data-v="16:9">16:9</button><button data-v="2:1">2:1</button><button data-v="1:1">1:1</button><button data-v="4:5">4:5</button><button data-v="9:16">9:16</button>
+        </div>
+      </div>
+      <div>
+        <div class="t">레이아웃</div>
+        <div class="seg" id="layoutSeg">
+          <button data-v="card">카드형</button><button data-v="full">꽉 채우기</button>
+        </div>
+      </div>
+      <div id="radiusBox">
+        <div class="t">사진 모서리 둥글기 <b id="radiusV">28</b></div>
+        <input type="range" id="radius" min="0" max="120" step="1">
+      </div>
+      <button class="btn full" id="photoReset">사진 위치 초기화</button>
+    </div>
+
+    <!-- 음악 -->
+    <div class="sec" id="tab-music">
+      <label class="drop" id="audioDrop">
+        <input type="file" id="audioInput" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.mp4,.mov">
+        <span id="audioLabel">클릭해서 노래 파일 넣기<br>(mp3, m4a, 영상 파일도 OK)</span>
+      </label>
+      <div>
+        <div class="t">노래 제목</div>
+        <input type="text" id="title" maxlength="60">
+      </div>
+      <div>
+        <div class="t">아티스트</div>
+        <input type="text" id="artist" maxlength="60">
+      </div>
+      <div>
+        <div class="t">시작 위치 <b id="startV">0:00</b></div>
+        <input type="range" id="start" min="0" max="0" step="0.1" value="0">
+      </div>
+      <div>
+        <div class="t">영상 길이</div>
+        <div class="seg" id="lenSeg">
+          <button data-v="5">5초</button><button data-v="10">10초</button><button data-v="15">15초</button><button data-v="30">30초</button><button data-v="60">60초</button><button data-v="0">끝까지</button>
+        </div>
+      </div>
+      <button class="btn full" id="previewBtn">▶ 고른 구간 미리듣기</button>
+      <label class="check"><input type="checkbox" id="showPlayer"> 재생 바(플레이어) 보이기</label>
+      <div>
+        <div class="t">재생 바 아래</div>
+        <div class="seg" id="underSeg">
+          <button data-v="eq">이퀄라이저</button><button data-v="ctrl">재생 버튼</button>
+        </div>
+      </div>
+      <p class="hint">'끝까지'를 고르면 시작 위치부터 노래가 끝날 때까지 영상이 돼요. 노래 길이만큼 기다려야 하고 파일도 커져요.<br>'영상 저장'을 누르면 고른 구간이 실제로 재생되면서 녹화돼요. 영상 길이만큼 기다려야 하고, 그동안 화면을 켜 두세요.</p>
+    </div>
+
+    <!-- 글·스티커 -->
+    <div class="sec" id="tab-el">
+      <button class="btn full" id="addText">+ 텍스트 추가</button>
+      <div>
+        <div class="t">스티커</div>
+        <div class="stk" id="stickers"></div>
+      </div>
+      <p class="hint">미리보기에서 글자나 스티커를 눌러 고르고, 끌어서 옮겨요.</p>
+      <div class="editor" id="editor">
+        <div class="empty" id="editorEmpty">선택한 글자·스티커가 없어요</div>
+        <div id="editorBody" style="display:none;flex-direction:column;gap:16px">
+          <div>
+            <div class="t">내용</div>
+            <textarea id="elText"></textarea>
+          </div>
+          <div>
+            <div class="t">크기 <b id="elSizeV">56</b></div>
+            <input type="range" id="elSize" min="16" max="320" step="1">
+          </div>
+          <div>
+            <div class="t">굵기</div>
+            <select id="elWeight">
+              <option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option>
+              <option value="600">SemiBold</option><option value="700">Bold</option><option value="800">ExtraBold</option><option value="900">Black</option>
+            </select>
+          </div>
+          <div>
+            <div class="t">글자색</div>
+            <div class="colors" id="elColors"></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="elFront">맨 앞으로</button>
+            <button class="btn" id="elBack">맨 뒤로</button>
+            <button class="btn" id="elDup">복제</button>
+            <button class="btn" id="elDel" style="color:#d33">삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 꾸미기 -->
+    <div class="sec" id="tab-style">
+      <div>
+        <div class="t">배경색</div>
+        <div class="colors" id="bgColors"></div>
+      </div>
+      <div>
+        <div class="t">플레이어 글자색</div>
+        <div class="colors" id="fgColors"></div>
+      </div>
+      <div>
+        <div class="t">재생 바 색</div>
+        <div class="colors" id="accColors"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="motion"> 영상에서 사진이 천천히 확대되기</label>
+    </div>
+  </div>
+</div>
+
+<!-- 녹화 중 -->
+<div class="overlay" id="recOv">
+  <div class="box">
+    <h3>영상 만드는 중…</h3>
+    <div class="bar"><i id="recBar"></i></div>
+    <p class="hint" id="recTxt">0 / 15초</p>
+    <p class="hint">노래가 재생되면서 녹화돼요. 화면을 끄거나 다른 앱으로 나가지 마세요.</p>
+    <button class="btn full" id="recCancel">취소</button>
+  </div>
+</div>
+
+<!-- 완성 -->
+<div class="overlay" id="doneOv">
+  <div class="box">
+    <h3>영상이 완성됐어요</h3>
+    <video id="doneVid" controls playsinline></video>
+    <p class="fname" id="doneName"></p>
+    <a class="btn dark full" id="doneDl" style="text-decoration:none;display:block">다운로드</a>
+    <p class="hint">아이폰은 다운로드한 영상이 '파일' 앱에 저장돼요. 영상을 길게 눌러서 사진 앱에 바로 저장할 수도 있어요.</p>
+    <button class="btn full" id="doneClose">닫기</button>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const FONT = 'Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const RATIOS = { '16:9': [1920, 1080], '2:1': [1920, 960], '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
+const KEY = 'musicCardMaker.v2';
+const DEF = {
+  ratio: '16:9', layout: 'card', bg: '#ffffff', fg: '#111111', accent: '#111111',
+  radius: 28, showPlayer: true, title: '노래 제목', artist: '아티스트',
+  zoom: 1, px: 0, py: 0, motion: true, start: 0, len: 15, els: [], under: 'eq'
+};
+const PALETTE = ['#ffffff', '#f6f3ee', '#eef1f4', '#f4ecec', '#111111', '#8c8c8c', '#c9a27e', '#7d9bb5'];
+const STICKERS = ['♡', '♥', '★', '✦', '♪', '♫', '☁', '☾', '✿', '❀', '✧', '⋆', '🎧', '💿', '🎵', '🤍', '🖤', '✨', '🌙', '🍀', '🎀'];
+
+let S = load();
+let photo = null, sel = null, drag = null, exporting = false, rec = null, previewing = false;
+const audio = new Audio(); audio.preload = 'auto';
+let actx = null, dest = null, analyser = null, freq = null;
+const EQN = 28; const eqLv = new Array(EQN).fill(0);
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) return Object.assign(structuredClone(DEF), d); } catch (e) {}
+  return structuredClone(DEF);
+}
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300); }
+
+/* 영상 길이: '끝까지'(0)는 시작 위치부터 노래 끝까지 */
+function clipLen() {
+  const d = isFinite(audio.duration) ? audio.duration : 0;
+  if (!S.len) return Math.max(1, d - S.start);
+  return d ? Math.max(1, Math.min(S.len, d - S.start)) : S.len;
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const font = (w, size) => `${w} ${size}px ${FONT}`;
+
+/* ---------- 레이아웃 ---------- */
+function L() {
+  const [W, H] = RATIOS[S.ratio];
+  const wide = W > H;
+  const u = wide ? H * 1.1 : W;   // 플레이어 글자·아이콘 크기 기준
+  if (wide) {
+    if (S.layout === 'full') {
+      const ph = u * .28;
+      return { W, H, u, frame: { x: 0, y: 0, w: W, h: H, r: 0 },
+        player: S.showPlayer ? { x: W * .06, y: H - H * .09 - ph, w: W * .42, h: ph } : null };
+    }
+    const m = H * .08;
+    if (!S.showPlayer) return { W, H, u, frame: { x: m, y: m, w: W - 2 * m, h: H - 2 * m, r: S.radius }, player: null };
+    const fh = H - 2 * m, fw = Math.min(fh, W * .5);
+    const px = m + fw + m * 1.3, ph = u * .30;
+    return { W, H, u, frame: { x: m, y: m, w: fw, h: fh, r: S.radius },
+      player: { x: px, y: H / 2 - ph / 2, w: W - px - m * 1.4, h: ph } };
+  }
+  if (S.layout === 'full') {
+    return { W, H, u, frame: { x: 0, y: 0, w: W, h: H, r: 0 },
+      player: S.showPlayer ? { x: W * .08, y: H - W * .36, w: W * .84, h: W * .28 } : null };
+  }
+  const m = W * .08, ph = S.showPlayer ? W * .30 : 0, gap = S.showPlayer ? m * .35 : 0;
+  return { W, H, u, frame: { x: m, y: m, w: W - 2 * m, h: H - 2 * m - ph - gap, r: S.radius },
+    player: S.showPlayer ? { x: m, y: H - m - ph, w: W - 2 * m, h: ph } : null };
+}
+
+function rr(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+function fit(text, maxW) {
+  text = text || '';
+  if (ctx.measureText(text).width <= maxW) return text;
+  while (text.length && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+  return text + '…';
+}
+
+/* ---------- 그리기 ---------- */
+function drawPhoto(f, tz, clean) {
+  ctx.save(); rr(f.x, f.y, f.w, f.h, f.r); ctx.clip();
+  if (!photo) {
+    ctx.fillStyle = '#f2f2f2'; ctx.fillRect(f.x, f.y, f.w, f.h);
+    if (!clean) {
+      ctx.fillStyle = '#b5b5b5'; ctx.font = font(500, 34); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('사진 탭에서 사진을 넣어 주세요', f.x + f.w / 2, f.y + f.h / 2);
+    }
+    ctx.restore(); return;
+  }
+  const base = Math.max(f.w / photo.width, f.h / photo.height);
+  const sc0 = base * S.zoom;
+  const mx = (photo.width * sc0 - f.w) / 2, my = (photo.height * sc0 - f.h) / 2;
+  S.px = clamp(S.px, -mx, mx); S.py = clamp(S.py, -my, my);
+  const sc = sc0 * tz, dw = photo.width * sc, dh = photo.height * sc;
+  ctx.drawImage(photo, f.x + f.w / 2 - dw / 2 + S.px * tz, f.y + f.h / 2 - dh / 2 + S.py * tz, dw, dh);
+  ctx.restore();
+}
+
+function tri(x, y, h, dir) {
+  ctx.beginPath();
+  ctx.moveTo(x - dir * h * .5, y - h * .6); ctx.lineTo(x + dir * h * .5, y); ctx.lineTo(x - dir * h * .5, y + h * .6);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawPlayer(p, W, el) {
+  const hasA = !!audio.src && isFinite(audio.duration) && audio.duration > 0;
+  const dur = hasA ? audio.duration : 200;
+  let cur = hasA ? S.start : 72;
+  if (rec) cur = S.start + el; else if (previewing) cur = audio.currentTime;
+  const fg = S.fg;
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = fg;
+  ctx.font = font(700, W * .046);
+  ctx.fillText(fit(S.title, p.w), p.x, p.y + p.h * .2);
+  ctx.font = font(500, W * .032); ctx.globalAlpha = .55;
+  ctx.fillText(fit(S.artist, p.w), p.x, p.y + p.h * .35);
+  ctx.globalAlpha = 1;
+
+  const by = p.y + p.h * .53, bh = W * .006, r = clamp(cur / dur, 0, 1);
+  ctx.globalAlpha = .15; ctx.fillStyle = fg; rr(p.x, by - bh / 2, p.w, bh, bh / 2); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = S.accent; rr(p.x, by - bh / 2, Math.max(bh, p.w * r), bh, bh / 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(p.x + p.w * r, by, W * .012, 0, Math.PI * 2); ctx.fill();
+
+  ctx.font = font(500, W * .024); ctx.fillStyle = fg; ctx.globalAlpha = .55;
+  ctx.fillText(fmt(cur), p.x, by + W * .045);
+  ctx.textAlign = 'right'; ctx.fillText(fmt(dur), p.x + p.w, by + W * .045);
+  ctx.globalAlpha = 1;
+
+  const cx = p.x + p.w / 2, cy = p.y + p.h * .84, s = W * .03;
+  if (S.under === 'eq') { drawEq(p.x, cy, p.w, W * .085, W); return; }
+  ctx.fillStyle = fg;
+  ctx.fillRect(cx - s * 3.6, cy - s * .65, s * .2, s * 1.3); tri(cx - s * 3, cy, s * 1.1, -1);
+  ctx.fillRect(cx - s * .55, cy - s * .8, s * .38, s * 1.6); ctx.fillRect(cx + s * .17, cy - s * .8, s * .38, s * 1.6);
+  tri(cx + s * 3, cy, s * 1.1, 1); ctx.fillRect(cx + s * 3.4, cy - s * .65, s * .2, s * 1.3);
+}
+
+/* 이퀄라이저: 노래가 나오면 소리에 맞춰 움직이고, 멈춰 있으면 잔잔한 모양 */
+function drawEq(x, cy, w, maxH, W) {
+  const playing = analyser && !audio.paused;
+  if (playing) analyser.getByteFrequencyData(freq);
+  const t = performance.now() / 1000;
+  const gap = w / EQN, bw = Math.max(3, gap * .45), minH = bw;
+  ctx.fillStyle = S.accent;
+  for (let i = 0; i < EQN; i++) {
+    let v;
+    if (playing) {
+      const idx = Math.floor(Math.pow(i / EQN, 1.6) * freq.length * .7) + 1;
+      v = freq[idx] / 255;
+    } else {
+      v = .42 + .28 * Math.sin(i * .55 + t * 1.2) + .18 * Math.sin(i * 1.7 + t * .7);
+    }
+    eqLv[i] += (v - eqLv[i]) * .35;
+    const h = Math.max(minH, eqLv[i] * maxH);
+    rr(x + gap * i + (gap - bw) / 2, cy - h / 2, bw, h, bw / 2); ctx.fill();
+  }
+}
+
+function elBox(e) {
+  ctx.font = font(e.weight, e.size);
+  const lines = String(e.text).split('\n'), lh = e.size * 1.3;
+  let w = 0; lines.forEach(l => w = Math.max(w, ctx.measureText(l).width));
+  const h = lines.length * lh;
+  return { x: e.x - w / 2, y: e.y - h / 2, w, h, lines, lh };
+}
+function drawEl(e) {
+  const b = elBox(e);
+  ctx.fillStyle = e.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  b.lines.forEach((l, i) => ctx.fillText(l, e.x, b.y + b.lh * (i + .5)));
+}
+
+function draw() {
+  const l = L(), W = l.W, H = l.H;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const clean = exporting || !!rec;
+  ctx.globalAlpha = 1; ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
+
+  let el = 0;
+  if (rec) el = Math.max(0, audio.currentTime - S.start);
+  const tz = rec && S.motion ? 1 + .07 * Math.min(1, el / rec.len) : 1;
+
+  drawPhoto(l.frame, tz, clean);
+  if (l.player) {
+    if (S.layout === 'full') {
+      const g = ctx.createLinearGradient(0, H * .5, 0, H);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+      ctx.fillStyle = g; ctx.fillRect(0, H * .5, W, H * .5);
+    }
+    drawPlayer(l.player, l.u, el);
+  }
+  S.els.forEach(drawEl);
+
+  if (!clean && sel) {
+    const e = S.els.find(x => x.id === sel);
+    if (e) {
+      const b = elBox(e);
+      ctx.save(); ctx.setLineDash([12, 9]); ctx.lineWidth = 3; ctx.strokeStyle = '#3b82f6';
+      ctx.strokeRect(b.x - 14, b.y - 14, b.w + 28, b.h + 28); ctx.restore();
+    }
+  }
+}
+
+function loop() {
+  if (previewing && (audio.currentTime >= S.start + clipLen() - .05 || audio.ended)) stopPreview();
+  if (rec && !rec.done) {
+    const el = Math.max(0, audio.currentTime - S.start);
+    $('#recBar').style.width = Math.min(100, el / rec.len * 100) + '%';
+    $('#recTxt').textContent = Math.floor(Math.min(el, rec.len)) + ' / ' + Math.round(rec.len) + '초';
+    if (el >= rec.len - .05 || audio.ended) finishRec();
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 캔버스 조작 ---------- */
+function pt(ev) {
+  const r = cv.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height };
+}
+cv.addEventListener('pointerdown', ev => {
+  if (rec) return;
+  const p = pt(ev); cv.setPointerCapture(ev.pointerId);
+  let hit = null;
+  for (let i = S.els.length - 1; i >= 0; i--) {
+    const b = elBox(S.els[i]);
+    if (p.x >= b.x - 24 && p.x <= b.x + b.w + 24 && p.y >= b.y - 24 && p.y <= b.y + b.h + 24) { hit = S.els[i]; break; }
+  }
+  if (hit) {
+    sel = hit.id; drag = { type: 'el', e: hit, ox: p.x - hit.x, oy: p.y - hit.y };
+    showTab('el');
+  } else {
+    sel = null;
+    const f = L().frame;
+    if (photo && p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h)
+      drag = { type: 'ph', sx: p.x, sy: p.y, px: S.px, py: S.py };
+  }
+  syncEditor();
+});
+cv.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const p = pt(ev);
+  if (drag.type === 'el') { drag.e.x = p.x - drag.ox; drag.e.y = p.y - drag.oy; }
+  else { S.px = drag.px + (p.x - drag.sx); S.py = drag.py + (p.y - drag.sy); }
+});
+const endDrag = () => { if (drag) { drag = null; save(); } };
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+
+/* ---------- 탭 ---------- */
+function showTab(name) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === 'tab-' + name));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- 공통 UI ---------- */
+function seg(id, key, cast, after) {
+  const box = $(id);
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    S[key] = cast ? cast(b.dataset.v) : b.dataset.v; save(); syncSeg(id, key); after && after();
+  });
+}
+function syncSeg(id, key) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', String(S[key]) === b.dataset.v)); }
+
+function colorRow(id, get, set) {
+  const box = $(id); box.innerHTML = '';
+  PALETTE.forEach(c => {
+    const d = document.createElement('div'); d.className = 'sw'; d.style.background = c;
+    d.onclick = () => { set(c); pick.value = c; save(); };
+    box.appendChild(d);
+  });
+  const pick = document.createElement('input'); pick.type = 'color'; pick.value = get();
+  pick.oninput = () => { set(pick.value); save(); };
+  box.appendChild(pick);
+  return pick;
+}
+
+/* ---------- 사진 ---------- */
+function loadPhoto(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const img = new Image();
+  img.onload = () => { photo = img; S.px = 0; S.py = 0; save(); $('#photoLabel').innerHTML = '✓ ' + file.name + '<br>다른 사진으로 바꾸려면 다시 눌러요'; };
+  img.src = URL.createObjectURL(file);
+}
+$('#photoInput').onchange = e => loadPhoto(e.target.files[0]);
+dropZone('#photoDrop', loadPhoto);
+$('#zoom').oninput = e => { S.zoom = +e.target.value; $('#zoomV').textContent = Math.round(S.zoom * 100) + '%'; save(); };
+$('#radius').oninput = e => { S.radius = +e.target.value; $('#radiusV').textContent = S.radius; save(); };
+$('#photoReset').onclick = () => { S.px = 0; S.py = 0; S.zoom = 1; $('#zoom').value = 1; $('#zoomV').textContent = '100%'; save(); };
+seg('#ratioSeg', 'ratio');
+seg('#layoutSeg', 'layout', null, () => {
+  $('#radiusBox').style.display = S.layout === 'card' ? '' : 'none';
+  if (S.layout === 'full' && S.fg === '#111111') { S.fg = '#ffffff'; S.accent = '#ffffff'; fgPick.value = '#ffffff'; accPick.value = '#ffffff'; }
+  if (S.layout === 'card' && S.fg === '#ffffff' && S.bg === '#ffffff') { S.fg = '#111111'; S.accent = '#111111'; fgPick.value = '#111111'; accPick.value = '#111111'; }
+  save();
+});
+
+function dropZone(id, fn) {
+  const z = $(id);
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+  z.addEventListener('dragleave', () => z.classList.remove('over'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); fn(e.dataTransfer.files[0]); });
+}
+
+/* ---------- 음악 ---------- */
+function loadAudio(file) {
+  if (!file) return;
+  stopPreview();
+  audio.src = URL.createObjectURL(file);
+  $('#audioLabel').innerHTML = '✓ ' + file.name + '<br>다른 노래로 바꾸려면 다시 눌러요';
+  const name = file.name.replace(/\.[^.]+$/, '');
+  if (S.title === DEF.title || !S.title) {
+    const parts = name.split(' - ');
+    if (parts.length >= 2) { S.artist = parts[0].trim(); S.title = parts.slice(1).join(' - ').trim(); }
+    else S.title = name;
+    $('#title').value = S.title; $('#artist').value = S.artist;
+  }
+  S.start = 0; save();
+}
+audio.addEventListener('loadedmetadata', () => {
+  const d = isFinite(audio.duration) ? audio.duration : 0;
+  const st = $('#start'); st.max = Math.max(0, d - 1).toFixed(1);
+  S.start = clamp(S.start, 0, +st.max); st.value = S.start; $('#startV').textContent = fmt(S.start);
+});
+$('#audioInput').onchange = e => loadAudio(e.target.files[0]);
+dropZone('#audioDrop', loadAudio);
+$('#title').oninput = e => { S.title = e.target.value; save(); };
+$('#artist').oninput = e => { S.artist = e.target.value; save(); };
+$('#start').oninput = e => { S.start = +e.target.value; $('#startV').textContent = fmt(S.start); save(); if (previewing) audio.currentTime = S.start; };
+seg('#lenSeg', 'len', Number);
+seg('#underSeg', 'under');
+$('#showPlayer').onchange = e => { S.showPlayer = e.target.checked; save(); };
+
+function initAudio() {
+  if (actx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  actx = new AC();
+  const src = actx.createMediaElementSource(audio);
+  dest = actx.createMediaStreamDestination();
+  analyser = actx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .75;
+  freq = new Uint8Array(analyser.frequencyBinCount);
+  src.connect(dest); src.connect(actx.destination); src.connect(analyser);
+}
+async function startPreview() {
+  if (!audio.src) { alert('먼저 노래 파일을 넣어 주세요.'); return; }
+  initAudio(); await actx.resume();
+  audio.currentTime = S.start;
+  try { await audio.play(); } catch (e) { return; }
+  previewing = true; $('#previewBtn').textContent = '■ 미리듣기 멈추기';
+}
+function stopPreview() {
+  if (!previewing) return;
+  previewing = false; audio.pause(); $('#previewBtn').textContent = '▶ 고른 구간 미리듣기';
+}
+$('#previewBtn').onclick = () => previewing ? stopPreview() : startPreview();
+
+/* ---------- 글·스티커 ---------- */
+const stBox = $('#stickers');
+STICKERS.forEach(s => {
+  const b = document.createElement('button'); b.textContent = s;
+  b.onclick = () => addEl({ text: s, size: 120, weight: 400 });
+  stBox.appendChild(b);
+});
+$('#addText').onclick = () => addEl({ text: '텍스트를 입력하세요', size: 56, weight: 600 });
+
+function addEl(o) {
+  const [W, H] = RATIOS[S.ratio];
+  const e = Object.assign({ id: 'e' + Date.now() + Math.random().toString(36).slice(2, 6), x: W / 2, y: H * .45, color: S.fg === '#ffffff' && S.layout === 'card' ? '#111111' : S.fg }, o);
+  S.els.push(e); sel = e.id; save(); syncEditor();
+  if (o.size < 100) setTimeout(() => { $('#elText').focus(); $('#elText').select(); }, 50);
+}
+const cur = () => S.els.find(x => x.id === sel);
+let elPick;
+function syncEditor() {
+  const e = cur();
+  $('#editorEmpty').style.display = e ? 'none' : '';
+  $('#editorBody').style.display = e ? 'flex' : 'none';
+  if (!e) return;
+  $('#elText').value = e.text;
+  $('#elSize').value = e.size; $('#elSizeV').textContent = e.size;
+  $('#elWeight').value = e.weight;
+  elPick.value = e.color;
+}
+$('#elText').oninput = ev => { const e = cur(); if (e) { e.text = ev.target.value; save(); } };
+$('#elSize').oninput = ev => { const e = cur(); if (e) { e.size = +ev.target.value; $('#elSizeV').textContent = e.size; save(); } };
+$('#elWeight').onchange = ev => { const e = cur(); if (e) { e.weight = +ev.target.value; save(); } };
+$('#elFront').onclick = () => { const e = cur(); if (e) { S.els = S.els.filter(x => x !== e).concat(e); save(); } };
+$('#elBack').onclick = () => { const e = cur(); if (e) { S.els = [e].concat(S.els.filter(x => x !== e)); save(); } };
+$('#elDup').onclick = () => { const e = cur(); if (e) addEl({ ...e, id: undefined, x: e.x + 40, y: e.y + 40 }); };
+$('#elDel').onclick = () => { S.els = S.els.filter(x => x.id !== sel); sel = null; save(); syncEditor(); };
+
+/* ---------- 꾸미기 ---------- */
+colorRow('#bgColors', () => S.bg, c => S.bg = c);
+const fgPick = colorRow('#fgColors', () => S.fg, c => S.fg = c);
+const accPick = colorRow('#accColors', () => S.accent, c => S.accent = c);
+elPick = colorRow('#elColors', () => '#111111', c => { const e = cur(); if (e) e.color = c; });
+$('#motion').onchange = e => { S.motion = e.target.checked; save(); };
+
+/* ---------- 저장 ---------- */
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+$('#pngBtn').onclick = () => {
+  exporting = true; draw();
+  cv.toBlob(b => { exporting = false; download(b, 'music-card.png'); }, 'image/png');
+};
+
+$('#vidBtn').onclick = async () => {
+  if (rec) return;
+  if (!audio.src) { alert('먼저 음악 탭에서 노래 파일을 넣어 주세요.'); showTab('music'); return; }
+  if (!window.MediaRecorder || !cv.captureStream) { alert('이 브라우저는 영상 저장을 지원하지 않아요. 최신 크롬이나 사파리에서 열어 주세요.'); return; }
+  stopPreview(); initAudio(); await actx.resume();
+  sel = null; syncEditor();
+
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+  const len = clipLen();
+
+  await new Promise(res => {
+    if (Math.abs(audio.currentTime - S.start) < .05) return res();
+    const t = setTimeout(res, 1500);
+    audio.onseeked = () => { clearTimeout(t); audio.onseeked = null; res(); };
+    audio.currentTime = S.start;
+  });
+
+  const vs = cv.captureStream(30);
+  const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  let mr;
+  try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : {}); }
+  catch (e) { alert('영상 녹화를 시작하지 못했어요. 다른 브라우저에서 시도해 주세요.'); return; }
+  const chunks = [];
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec = { len, mr, done: false, cancel: false };
+  mr.onstop = () => {
+    vs.getTracks().forEach(t => t.stop());
+    const cancelled = rec.cancel; rec = null;
+    $('#recOv').classList.remove('on');
+    if (cancelled || !chunks.length) return;
+    const blob = new Blob(chunks, { type: mime || 'video/webm' });
+    const url = URL.createObjectURL(blob), name = 'music-card.' + ext;
+    $('#doneVid').src = url; $('#doneDl').href = url; $('#doneDl').download = name;
+    $('#doneName').textContent = name + ' · ' + (blob.size / 1048576).toFixed(1) + 'MB';
+    $('#doneOv').classList.add('on');
+  };
+
+  $('#recBar').style.width = '0%'; $('#recTxt').textContent = '0 / ' + Math.round(len) + '초';
+  $('#recOv').classList.add('on');
+  mr.start(250);
+  try { await audio.play(); } catch (e) { rec.cancel = true; finishRec(); alert('노래를 재생하지 못했어요.'); }
+};
+function finishRec() {
+  if (!rec || rec.done) return;
+  rec.done = true; audio.pause();
+  if (rec.mr.state !== 'inactive') rec.mr.stop();
+}
+$('#recCancel').onclick = () => { if (rec) { rec.cancel = true; finishRec(); } };
+$('#doneClose').onclick = () => { $('#doneOv').classList.remove('on'); $('#doneVid').pause(); };
+
+$('#resetBtn').onclick = () => {
+  if (!confirm('처음부터 다시 만들까요? 지금 작성한 내용은 지워져요.')) return;
+  S = structuredClone(DEF); photo = null; sel = null; stopPreview();
+  audio.removeAttribute('src'); audio.load();
+  $('#photoLabel').innerHTML = '클릭해서 사진 넣기<br>또는 이미지를 끌어다 놓기';
+  $('#audioLabel').innerHTML = '클릭해서 노래 파일 넣기<br>(mp3, m4a, 영상 파일도 OK)';
+  save(); syncAll();
+};
+
+/* ---------- 시작 ---------- */
+function syncAll() {
+  ['#ratioSeg:ratio', '#layoutSeg:layout', '#lenSeg:len', '#underSeg:under'].forEach(s => { const [i, k] = s.split(':'); syncSeg(i, k); });
+  $('#zoom').value = S.zoom; $('#zoomV').textContent = Math.round(S.zoom * 100) + '%';
+  $('#radius').value = S.radius; $('#radiusV').textContent = S.radius;
+  $('#radiusBox').style.display = S.layout === 'card' ? '' : 'none';
+  $('#title').value = S.title; $('#artist').value = S.artist;
+  $('#start').value = S.start; $('#startV').textContent = fmt(S.start);
+  $('#showPlayer').checked = S.showPlayer; $('#motion').checked = S.motion;
+  fgPick.value = S.fg; accPick.value = S.accent;
+  document.querySelector('#bgColors input').value = S.bg;
+  syncEditor();
+}
+syncAll();
+Promise.all([300, 400, 500, 600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Pretendard`).catch(() => {})))
+  .finally(() => requestAnimationFrame(loop));
+</script>
+</body>
+</html>
