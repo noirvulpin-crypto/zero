@@ -22,7 +22,7 @@ header small{display:block;font-size:10px;font-weight:500;letter-spacing:0;color
 canvas{max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:4px;box-shadow:0 2px 18px rgba(0,0,0,.07);touch-action:none;display:block}
 .panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;border:0;background:none;padding:14px 0;font:inherit;font-size:13px;color:var(--sub);font-weight:600;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button{flex:1;border:0;background:none;padding:14px 0;font:inherit;font-size:12.5px;color:var(--sub);font-weight:600;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 .tabs button.on{color:var(--text);border-color:var(--text)}
 .sec{display:none;padding:18px;gap:18px;flex-direction:column}
 .sec.on{display:flex}
@@ -31,15 +31,20 @@ canvas{max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:4px;b
 input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;color:var(--text);outline:none}
 input[type=text]:focus,textarea:focus{border-color:#bbb}
 textarea{resize:vertical;min-height:64px;line-height:1.5}
+#lyrics{min-height:180px;font-size:13px}
 input[type=range]{width:100%;accent-color:#111}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:flex;background:#f3f3f3;border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font:inherit;font-size:12.5px;font-weight:600;color:var(--sub);cursor:pointer}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px 0;font:inherit;font-size:12.5px;font-weight:600;color:var(--sub);cursor:pointer;white-space:nowrap}
 .seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.toggles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.toggles button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 0;font:inherit;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer}
+.toggles button.on{background:#111;color:#fff;border-color:#111}
 .drop{border:1.5px dashed #d8d8d8;border-radius:14px;padding:22px 12px;text-align:center;font-size:13px;color:var(--sub);cursor:pointer;line-height:1.6;display:block}
 .drop.over{border-color:#111;color:#111}
 .drop input{display:none}
 .hint{font-size:11.5px;color:var(--sub);line-height:1.65}
+.hint code{background:#f3f3f3;border-radius:4px;padding:1px 4px;font-size:11px}
 .colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sw{width:28px;height:28px;border-radius:50%;border:1px solid #ddd;cursor:pointer}
 input[type=color]{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
@@ -47,10 +52,9 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
 .stk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .stk button{border:1px solid var(--line);background:#fff;border-radius:10px;aspect-ratio:1;font-size:18px;cursor:pointer}
-.check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer}
-.check input{width:18px;height:18px;accent-color:#111}
 .editor{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:16px}
-.empty{font-size:12.5px;color:var(--sub);text-align:center;padding:10px 0}
+.editor h4{font-size:13px;font-weight:700}
+.empty{font-size:12.5px;color:var(--sub);text-align:center;padding:10px 0;line-height:1.6}
 .overlay{position:fixed;inset:0;background:rgba(255,255,255,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
 .overlay.on{display:flex}
 .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:14px}
@@ -71,13 +75,14 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
 </header>
 
 <div class="wrap">
-  <div class="stage"><canvas id="cv" width="1080" height="1350"></canvas></div>
+  <div class="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
 
   <div class="panel">
     <div class="tabs">
       <button data-tab="photo" class="on">사진</button>
       <button data-tab="music">음악</button>
-      <button data-tab="el">글·스티커</button>
+      <button data-tab="lyr">가사</button>
+      <button data-tab="el">배치·글</button>
       <button data-tab="style">꾸미기</button>
     </div>
 
@@ -90,7 +95,7 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
       <div>
         <div class="t">사진 확대 <b id="zoomV">100%</b></div>
         <input type="range" id="zoom" min="1" max="3" step="0.01">
-        <p class="hint" style="margin-top:6px">미리보기에서 사진을 끌면 보이는 부분을 옮길 수 있어요.</p>
+        <p class="hint" style="margin-top:6px">미리보기에서 사진의 빈 곳을 끌면 보이는 부분을 옮길 수 있어요.</p>
       </div>
       <div>
         <div class="t">비율</div>
@@ -136,26 +141,81 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
         </div>
       </div>
       <button class="btn full" id="previewBtn">▶ 고른 구간 미리듣기</button>
-      <label class="check"><input type="checkbox" id="showPlayer"> 재생 바(플레이어) 보이기</label>
       <div>
         <div class="t">재생 바 아래</div>
         <div class="seg" id="underSeg">
           <button data-v="eq">이퀄라이저</button><button data-v="ctrl">재생 버튼</button>
         </div>
       </div>
-      <p class="hint">'끝까지'를 고르면 시작 위치부터 노래가 끝날 때까지 영상이 돼요. 노래 길이만큼 기다려야 하고 파일도 커져요.<br>'영상 저장'을 누르면 고른 구간이 실제로 재생되면서 녹화돼요. 영상 길이만큼 기다려야 하고, 그동안 화면을 켜 두세요.</p>
+      <p class="hint">'끝까지'를 고르면 시작 위치부터 노래가 끝날 때까지 영상이 돼요. 노래 길이만큼 기다려야 하고 파일도 커져요.<br>'영상 저장'을 누르면 고른 구간이 실제로 재생되면서 녹화돼요. 그동안 화면을 켜 두세요.</p>
     </div>
 
-    <!-- 글·스티커 -->
+    <!-- 가사 -->
+    <div class="sec" id="tab-lyr">
+      <div>
+        <div class="t">가사</div>
+        <textarea id="lyrics" placeholder="[00:12.30] 첫 번째 가사 줄
+[-] 번역 줄 (선택)
+[00:17.80] 두 번째 가사 줄
+
+시간 표시 없이 가사만 적어도 돼요"></textarea>
+      </div>
+      <p class="hint">줄 앞에 <code>[00:12.30]</code>처럼 시간을 적으면 노래에 맞춰 한 줄씩 바뀌어요. 바로 아래 줄에 <code>[-] 번역</code>을 적으면 작게 함께 나와요. 시간 없이 적으면 가사 전체가 그대로 보여요.</p>
+      <div>
+        <div class="t">표시 방식 (시간 있는 가사)</div>
+        <div class="seg" id="lyrModeSeg">
+          <button data-v="one">지금 줄만</button><button data-v="two">지금 + 다음 줄</button>
+        </div>
+      </div>
+      <div>
+        <div class="t">굵기</div>
+        <select id="lyrWeight">
+          <option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option>
+          <option value="600">SemiBold</option><option value="700">Bold</option><option value="800">ExtraBold</option>
+        </select>
+      </div>
+      <div>
+        <div class="t">가사 색</div>
+        <div class="colors" id="lyrColors"></div>
+      </div>
+      <p class="hint">가사 위치와 크기는 미리보기에서 가사를 눌러 끌어 옮기고, '배치·글' 탭에서 크기를 조절해요.</p>
+    </div>
+
+    <!-- 배치·글 -->
     <div class="sec" id="tab-el">
+      <div>
+        <div class="t">보이기</div>
+        <div class="toggles" id="visBox">
+          <button data-k="title">제목</button><button data-k="bar">재생 바</button><button data-k="eq">이퀄라이저</button><button data-k="lyr">가사</button>
+        </div>
+      </div>
+      <p class="hint">미리보기에서 제목·재생 바·이퀄라이저·가사·글자·스티커를 눌러 고르고, 끌어서 원하는 곳으로 옮겨요.</p>
       <button class="btn full" id="addText">+ 텍스트 추가</button>
       <div>
         <div class="t">스티커</div>
         <div class="stk" id="stickers"></div>
       </div>
-      <p class="hint">미리보기에서 글자나 스티커를 눌러 고르고, 끌어서 옮겨요.</p>
-      <div class="editor" id="editor">
-        <div class="empty" id="editorEmpty">선택한 글자·스티커가 없어요</div>
+      <div class="editor">
+        <div class="empty" id="editorEmpty">미리보기에서 옮기거나 고칠 것을 눌러 주세요</div>
+
+        <div id="wBody" style="display:none;flex-direction:column;gap:16px">
+          <h4 id="wName">제목</h4>
+          <div>
+            <div class="t">크기 <b id="wSizeV">100%</b></div>
+            <input type="range" id="wSize" min="0.4" max="2.5" step="0.01">
+          </div>
+          <div id="wAlignBox">
+            <div class="t">정렬</div>
+            <div class="seg" id="wAlignSeg">
+              <button data-v="left">왼쪽</button><button data-v="center">가운데</button><button data-v="right">오른쪽</button>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" id="wReset">위치·크기 처음대로</button>
+            <button class="btn" id="wHide">숨기기</button>
+          </div>
+        </div>
+
         <div id="editorBody" style="display:none;flex-direction:column;gap:16px">
           <div>
             <div class="t">내용</div>
@@ -184,6 +244,7 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
           </div>
         </div>
       </div>
+      <button class="btn full" id="layoutReset">제목·재생 바·이퀄라이저·가사 배치 전부 처음대로</button>
     </div>
 
     <!-- 꾸미기 -->
@@ -193,14 +254,50 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
         <div class="colors" id="bgColors"></div>
       </div>
       <div>
-        <div class="t">플레이어 글자색</div>
+        <div class="t">제목·재생 바 글자색</div>
         <div class="colors" id="fgColors"></div>
       </div>
       <div>
-        <div class="t">재생 바 색</div>
+        <div class="t">재생 바·이퀄라이저 색</div>
         <div class="colors" id="accColors"></div>
       </div>
-      <label class="check"><input type="checkbox" id="motion"> 영상에서 사진이 천천히 확대되기</label>
+      <div>
+        <div class="t">배경</div>
+        <div class="seg" id="bgModeSeg">
+          <button data-v="solid">단색</button><button data-v="grad">그라데이션</button><button data-v="blur">사진 흐리게</button>
+        </div>
+        <p class="hint" style="margin-top:6px">'사진 흐리게'는 넣은 사진을 뿌옇게 번지게 해서 배경으로 깔아요. 위의 배경색이 살짝 덮여요.</p>
+      </div>
+      <div id="gradBox" style="display:none;flex-direction:column;gap:16px">
+        <div>
+          <div class="t">그라데이션 추천 색</div>
+          <div class="colors" id="gradPresets"></div>
+        </div>
+        <div>
+          <div class="t">시작 색</div>
+          <div class="colors" id="grad1Colors"></div>
+        </div>
+        <div>
+          <div class="t">끝 색</div>
+          <div class="colors" id="grad2Colors"></div>
+        </div>
+        <div>
+          <div class="t">방향</div>
+          <div class="seg" id="gradDirSeg">
+            <button data-v="down">↓ 위→아래</button><button data-v="right">→ 옆으로</button><button data-v="diag">↘ 대각선</button><button data-v="radial">◎ 가운데</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="t">레코드판</div>
+        <div class="seg" id="vinylSeg">
+          <button data-v="off">없음</button><button data-v="on">커버 뒤에 놓기</button>
+        </div>
+        <p class="hint" style="margin-top:6px">가로 비율(16:9·2:1) 카드형에서 보여요. 노래가 나오면 레코드가 돌아가요.</p>
+      </div>
+      <label class="row" style="font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" id="shadow" style="width:18px;height:18px;accent-color:#111"> 커버 그림자</label>
+      <label class="row" style="font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" id="hud" style="width:18px;height:18px;accent-color:#111"> 정보 테두리 (NOW PLAYING · 시간 · 날짜)</label>
+      <label class="row" style="font-size:13px;font-weight:500;cursor:pointer"><input type="checkbox" id="motion" style="width:18px;height:18px;accent-color:#111"> 영상에서 사진이 천천히 확대되기</label>
     </div>
   </div>
 </div>
@@ -233,63 +330,136 @@ const $ = s => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const FONT = 'Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const RATIOS = { '16:9': [1920, 1080], '2:1': [1920, 960], '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
-const KEY = 'musicCardMaker.v2';
+const KEY = 'musicCardMaker.v3';
+const W0 = () => ({
+  title: { dx: 0, dy: 0, s: 1, align: 'left' },
+  bar: { dx: 0, dy: 0, s: 1 },
+  eq: { dx: 0, dy: 0, s: 1 },
+  lyr: { dx: 0, dy: 0, s: 1, align: 'center' }
+});
 const DEF = {
   ratio: '16:9', layout: 'card', bg: '#ffffff', fg: '#111111', accent: '#111111',
-  radius: 28, showPlayer: true, title: '노래 제목', artist: '아티스트',
-  zoom: 1, px: 0, py: 0, motion: true, start: 0, len: 15, els: [], under: 'eq'
+  radius: 28, title: '노래 제목', artist: '아티스트',
+  zoom: 1, px: 0, py: 0, motion: true, start: 0, len: 15, els: [], under: 'eq',
+  vis: { title: true, bar: true, eq: true, lyr: true }, w: W0(),
+  lyrics: '', lyrMode: 'two', lyrWeight: 600, lyrColor: 'auto',
+  bgMode: 'blur', vinyl: false, shadow: true, hud: true,
+  grad1: '#f7e6ee', grad2: '#e2ecf8', gradDir: 'diag'
 };
+const GRADS = [['#f7e6ee', '#e2ecf8'], ['#fdf1dc', '#f6d9d9'], ['#e4f3ea', '#f3f0dc'], ['#ece6fa', '#fbe7f0'], ['#dfeefa', '#f4f4f4'], ['#2b2b33', '#5a5466'], ['#1d2b3a', '#3d5a73'], ['#f5efe6', '#d9cbb7']];
+const NAMES = { title: '제목', bar: '재생 바', eq: '이퀄라이저', lyr: '가사' };
 const PALETTE = ['#ffffff', '#f6f3ee', '#eef1f4', '#f4ecec', '#111111', '#8c8c8c', '#c9a27e', '#7d9bb5'];
 const STICKERS = ['♡', '♥', '★', '✦', '♪', '♫', '☁', '☾', '✿', '❀', '✧', '⋆', '🎧', '💿', '🎵', '🤍', '🖤', '✨', '🌙', '🍀', '🎀'];
 
 let S = load();
 let photo = null, sel = null, drag = null, exporting = false, rec = null, previewing = false;
+let boxes = [];
 const audio = new Audio(); audio.preload = 'auto';
 let actx = null, dest = null, analyser = null, freq = null;
 const EQN = 28; const eqLv = new Array(EQN).fill(0);
 
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) return Object.assign(structuredClone(DEF), d); } catch (e) {}
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d) {
+      const s = Object.assign(structuredClone(DEF), d);
+      s.vis = Object.assign(structuredClone(DEF.vis), d.vis || {});
+      const w = W0(); for (const k in w) w[k] = Object.assign(w[k], (d.w || {})[k] || {});
+      s.w = w; return s;
+    }
+  } catch (e) {}
   return structuredClone(DEF);
 }
 let saveT;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300); }
 
-/* 영상 길이: '끝까지'(0)는 시작 위치부터 노래 끝까지 */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const font = (w, size) => `${w} ${size}px ${FONT}`;
 function clipLen() {
   const d = isFinite(audio.duration) ? audio.duration : 0;
   if (!S.len) return Math.max(1, d - S.start);
   return d ? Math.max(1, Math.min(S.len, d - S.start)) : S.len;
 }
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const font = (w, size) => `${w} ${size}px ${FONT}`;
+function nowTime() {
+  const hasA = !!audio.src && isFinite(audio.duration) && audio.duration > 0;
+  if (rec || previewing) return audio.currentTime;
+  return hasA ? S.start : 72;
+}
+function isLight(hex) {
+  const h = hex.replace('#', ''); if (h.length < 6) return false;
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (r * .299 + g * .587 + b * .114) > 180;
+}
+
+/* ---------- 가사 (LRC) ---------- */
+let lrcSrc = null, lrc = { synced: false, lines: [] };
+function getLrc() {
+  if (lrcSrc === S.lyrics) return lrc;
+  lrcSrc = S.lyrics; const out = []; let synced = false;
+  S.lyrics.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim(); if (!line) return;
+    if (/^\[-\]/.test(line)) { if (out.length) out[out.length - 1].tr = line.replace(/^\[-\]\s*/, ''); return; }
+    const tags = [...line.matchAll(/\[(\d{1,2}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g)];
+    if (tags.length) {
+      synced = true;
+      const text = line.replace(/\[[^\]]*\]/g, '').trim();
+      tags.forEach(m => out.push({ t: +m[1] * 60 + parseFloat(m[2].replace(':', '.')), text, tr: '' }));
+      // 같은 줄에 태그가 여럿이면 번역은 마지막 것에 붙지만 아래에서 공유
+    } else if (/^\[[a-z]+:.*\]$/i.test(line)) {
+      return;
+    } else out.push({ t: null, text: line, tr: '' });
+  });
+  if (synced) {
+    const s = out.filter(o => o.t != null);
+    for (let i = s.length - 2; i >= 0; i--) if (!s[i].tr && s[i].text === s[i + 1].text && s[i].t === s[i + 1].t) s[i].tr = s[i + 1].tr;
+    s.sort((a, b) => a.t - b.t);
+    lrc = { synced: true, lines: s };
+  } else lrc = { synced: false, lines: out };
+  return lrc;
+}
 
 /* ---------- 레이아웃 ---------- */
+const hasPlayer = () => S.vis.title || S.vis.bar || S.vis.eq;
 function L() {
   const [W, H] = RATIOS[S.ratio];
-  const wide = W > H;
-  const u = wide ? H * 1.1 : W;   // 플레이어 글자·아이콘 크기 기준
+  const wide = W > H, pl = hasPlayer();
+  const u = wide ? H * 1.1 : W;
+  let frame, player = null, lyr, vin = null;
   if (wide) {
     if (S.layout === 'full') {
       const ph = u * .28;
-      return { W, H, u, frame: { x: 0, y: 0, w: W, h: H, r: 0 },
-        player: S.showPlayer ? { x: W * .06, y: H - H * .09 - ph, w: W * .42, h: ph } : null };
+      frame = { x: 0, y: 0, w: W, h: H, r: 0 };
+      player = { x: W * .06, y: H - H * .09 - ph, w: W * .42, h: ph };
+      lyr = { x: W / 2, y: H * .16, light: true };
+    } else {
+      const m = H * (S.hud ? .11 : .08);
+      if (!pl) { frame = { x: m, y: m, w: W - 2 * m, h: H - 2 * m, r: S.radius }; player = { x: W * .55, y: H * .35, w: W * .38, h: u * .3 }; lyr = { x: W / 2, y: H * .84, light: true }; }
+      else {
+        const fh = H - 2 * m, fw = Math.min(fh, W * .5), ph = u * .30;
+        let px = m + fw + m * 1.3;
+        frame = { x: m, y: m, w: fw, h: fh, r: S.radius };
+        if (S.vinyl) {
+          const side = fh * .88;
+          frame = { x: m * 1.15, y: (H - side) / 2, w: side, h: side, r: S.radius };
+          vin = { cx: frame.x + side * .8, cy: H / 2, r: side * .47 };
+          px = vin.cx + vin.r + m * .9;
+        }
+        player = { x: px, y: H / 2 - ph / 2 - u * .05, w: W - px - m * 1.4, h: ph };
+        lyr = { x: player.x + player.w / 2, y: player.y + player.h + u * .1, light: false };
+      }
     }
-    const m = H * .08;
-    if (!S.showPlayer) return { W, H, u, frame: { x: m, y: m, w: W - 2 * m, h: H - 2 * m, r: S.radius }, player: null };
-    const fh = H - 2 * m, fw = Math.min(fh, W * .5);
-    const px = m + fw + m * 1.3, ph = u * .30;
-    return { W, H, u, frame: { x: m, y: m, w: fw, h: fh, r: S.radius },
-      player: { x: px, y: H / 2 - ph / 2, w: W - px - m * 1.4, h: ph } };
+  } else if (S.layout === 'full') {
+    frame = { x: 0, y: 0, w: W, h: H, r: 0 };
+    player = { x: W * .08, y: H - W * .36, w: W * .84, h: W * .28 };
+    lyr = { x: W / 2, y: player.y - u * .1, light: true };
+  } else {
+    const m = W * (S.hud ? .1 : .08), ph = pl ? W * .30 : 0, gap = pl ? m * .35 : 0;
+    frame = { x: m, y: m, w: W - 2 * m, h: H - 2 * m - ph - gap, r: S.radius };
+    player = { x: m, y: H - m - W * .30, w: W - 2 * m, h: W * .30 };
+    lyr = { x: W / 2, y: frame.y + frame.h * .86, light: true };
   }
-  if (S.layout === 'full') {
-    return { W, H, u, frame: { x: 0, y: 0, w: W, h: H, r: 0 },
-      player: S.showPlayer ? { x: W * .08, y: H - W * .36, w: W * .84, h: W * .28 } : null };
-  }
-  const m = W * .08, ph = S.showPlayer ? W * .30 : 0, gap = S.showPlayer ? m * .35 : 0;
-  return { W, H, u, frame: { x: m, y: m, w: W - 2 * m, h: H - 2 * m - ph - gap, r: S.radius },
-    player: S.showPlayer ? { x: m, y: H - m - ph, w: W - 2 * m, h: ph } : null };
+  return { W, H, u, frame, player, lyr, vin };
 }
 
 function rr(x, y, w, h, r) {
@@ -298,7 +468,6 @@ function rr(x, y, w, h, r) {
   ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-
 function fit(text, maxW) {
   text = text || '';
   if (ctx.measureText(text).width <= maxW) return text;
@@ -306,14 +475,101 @@ function fit(text, maxW) {
   return text + '…';
 }
 
+/* 움직일 수 있는 요소: 기본 자리(box)에서 dx,dy만큼 옮기고 s배 크기 */
+function widget(key, box, fn) {
+  const w = S.w[key], cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  ctx.save(); ctx.translate(cx + w.dx, cy + w.dy); ctx.scale(w.s, w.s); ctx.translate(-cx, -cy);
+  fn(); ctx.restore();
+  boxes.push({ key, x: cx + w.dx - box.w * w.s / 2, y: cy + w.dy - box.h * w.s / 2, w: box.w * w.s, h: box.h * w.s });
+}
+
 /* ---------- 그리기 ---------- */
+/* 흐린 사진 배경: 사진을 아주 작게 줄였다가 크게 늘려서 부드럽게 번지게 함 */
+let blurCache = null, blurFor = null;
+function blurImg() {
+  if (blurFor === photo) return blurCache;
+  const tiny = document.createElement('canvas'), k = 20 / Math.max(photo.width, photo.height);
+  tiny.width = Math.max(2, Math.round(photo.width * k)); tiny.height = Math.max(2, Math.round(photo.height * k));
+  tiny.getContext('2d').drawImage(photo, 0, 0, tiny.width, tiny.height);
+  const mid = document.createElement('canvas'); mid.width = tiny.width * 8; mid.height = tiny.height * 8;
+  const mc = mid.getContext('2d'); mc.imageSmoothingEnabled = true; mc.imageSmoothingQuality = 'high';
+  mc.drawImage(tiny, 0, 0, mid.width, mid.height);
+  blurCache = mid; blurFor = photo; return mid;
+}
+function drawBlurBg(W, H, tz) {
+  const c = blurImg(), s = Math.max(W / c.width, H / c.height) * 1.2 * tz;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(c, W / 2 - c.width * s / 2, H / 2 - c.height * s / 2, c.width * s, c.height * s);
+  ctx.globalAlpha = .48; ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+/* 그라데이션 배경 */
+function drawGrad(W, H) {
+  let g;
+  if (S.gradDir === 'down') g = ctx.createLinearGradient(0, 0, 0, H);
+  else if (S.gradDir === 'right') g = ctx.createLinearGradient(0, 0, W, 0);
+  else if (S.gradDir === 'diag') g = ctx.createLinearGradient(0, 0, W, H);
+  else g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2);
+  g.addColorStop(0, S.grad1); g.addColorStop(1, S.grad2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+/* 정보 테두리: 얇은 둥근 선 + 네 귀퉁이 작은 글씨 */
+function drawHud(W, H, u) {
+  const m = Math.min(W, H) * .035, fs = u * .017;
+  const hasA = !!audio.src && isFinite(audio.duration) && audio.duration > 0;
+  ctx.save();
+  ctx.strokeStyle = S.fg; ctx.globalAlpha = .16; ctx.lineWidth = 2;
+  rr(m, m, W - 2 * m, H - 2 * m, m * .7); ctx.stroke();
+  ctx.font = font(600, fs); ctx.textBaseline = 'middle'; ctx.fillStyle = S.fg;
+  const ty = m + fs * 1.9, by = H - m - fs * 1.9, lx = m + fs * 1.9, rx = W - m - fs * 1.9;
+  const live = (rec || previewing) ? (Math.floor(performance.now() / 600) % 2 ? .35 : 1) : 1;
+  ctx.globalAlpha = live; ctx.fillStyle = S.accent;
+  ctx.beginPath(); ctx.arc(lx + fs * .35, ty, fs * .32, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = S.fg; ctx.globalAlpha = .6; ctx.textAlign = 'left';
+  ctx.fillText('NOW PLAYING', lx + fs * 1.2, ty);
+  ctx.textAlign = 'right';
+  ctx.fillText(fmt(nowTime()) + '  /  ' + fmt(hasA ? audio.duration : 200), rx, ty);
+  const d = new Date(), ds = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  ctx.textAlign = 'left'; ctx.fillText(ds, lx, by);
+  ctx.textAlign = 'right'; ctx.fillText('SIDE A  ·  TRACK 01', rx, by);
+  ctx.restore();
+}
+
+/* 레코드판: 커버 뒤로 반쯤 나오고, 노래가 나오면 돌아감 */
+function drawVinyl(v) {
+  const t = (rec || previewing) ? audio.currentTime : 0, ang = t * Math.PI * 2 * .45;
+  ctx.save(); ctx.translate(v.cx, v.cy);
+  if (S.shadow) { ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = v.r * .12; ctx.shadowOffsetY = v.r * .04; }
+  ctx.beginPath(); ctx.arc(0, 0, v.r, 0, Math.PI * 2); ctx.fillStyle = '#151515'; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = 2;
+  for (let r = v.r * .42; r < v.r * .96; r += v.r * .032) { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,.07)';
+  [[-1.05, -.65], [2.1, 2.5]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, v.r * .97, a, b); ctx.closePath(); ctx.fill(); });
+  ctx.rotate(ang);
+  const lr = v.r * .34;
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, lr, 0, Math.PI * 2); ctx.clip();
+  if (photo) { const s = Math.max(lr * 2 / photo.width, lr * 2 / photo.height); ctx.drawImage(photo, -photo.width * s / 2, -photo.height * s / 2, photo.width * s, photo.height * s); }
+  else { ctx.fillStyle = S.accent; ctx.fillRect(-lr, -lr, lr * 2, lr * 2); }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, lr, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, v.r * .028, 0, Math.PI * 2); ctx.fillStyle = '#f2f2f2'; ctx.fill();
+  ctx.restore();
+}
+
 function drawPhoto(f, tz, clean) {
+  if (S.shadow && S.layout === 'card') {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = f.w * .06; ctx.shadowOffsetY = f.w * .025;
+    rr(f.x, f.y, f.w, f.h, f.r); ctx.fillStyle = '#f2f2f2'; ctx.fill(); ctx.restore();
+  }
   ctx.save(); rr(f.x, f.y, f.w, f.h, f.r); ctx.clip();
   if (!photo) {
     ctx.fillStyle = '#f2f2f2'; ctx.fillRect(f.x, f.y, f.w, f.h);
     if (!clean) {
       ctx.fillStyle = '#b5b5b5'; ctx.font = font(500, 34); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('사진 탭에서 사진을 넣어 주세요', f.x + f.w / 2, f.y + f.h / 2);
+      ctx.fillText('사진 탭에서 사진을 넣어 주세요', f.x + f.w / 2, f.y + f.h * .4);
     }
     ctx.restore(); return;
   }
@@ -332,40 +588,38 @@ function tri(x, y, h, dir) {
   ctx.closePath(); ctx.fill();
 }
 
-function drawPlayer(p, W, el) {
+function drawTitle(p, u) {
+  const a = S.w.title.align, x = a === 'left' ? p.x : a === 'right' ? p.x + p.w : p.x + p.w / 2;
+  ctx.textAlign = a; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = S.fg;
+  ctx.font = font(800, u * .058); ctx.fillText(fit(S.title, p.w), x, p.y + p.h * .2);
+  ctx.font = font(500, u * .03); ctx.globalAlpha = .6;
+  ctx.fillText(fit(S.artist, p.w), x, p.y + p.h * .36); ctx.globalAlpha = 1;
+}
+
+function drawBar(p, u) {
   const hasA = !!audio.src && isFinite(audio.duration) && audio.duration > 0;
-  const dur = hasA ? audio.duration : 200;
-  let cur = hasA ? S.start : 72;
-  if (rec) cur = S.start + el; else if (previewing) cur = audio.currentTime;
-  const fg = S.fg;
-
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = fg;
-  ctx.font = font(700, W * .046);
-  ctx.fillText(fit(S.title, p.w), p.x, p.y + p.h * .2);
-  ctx.font = font(500, W * .032); ctx.globalAlpha = .55;
-  ctx.fillText(fit(S.artist, p.w), p.x, p.y + p.h * .35);
-  ctx.globalAlpha = 1;
-
-  const by = p.y + p.h * .53, bh = W * .006, r = clamp(cur / dur, 0, 1);
-  ctx.globalAlpha = .15; ctx.fillStyle = fg; rr(p.x, by - bh / 2, p.w, bh, bh / 2); ctx.fill(); ctx.globalAlpha = 1;
+  const dur = hasA ? audio.duration : 200, cur = nowTime();
+  const by = p.y + p.h * .53, bh = u * .006, r = clamp(cur / dur, 0, 1);
+  ctx.globalAlpha = .15; ctx.fillStyle = S.fg; rr(p.x, by - bh / 2, p.w, bh, bh / 2); ctx.fill(); ctx.globalAlpha = 1;
   ctx.fillStyle = S.accent; rr(p.x, by - bh / 2, Math.max(bh, p.w * r), bh, bh / 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(p.x + p.w * r, by, W * .012, 0, Math.PI * 2); ctx.fill();
-
-  ctx.font = font(500, W * .024); ctx.fillStyle = fg; ctx.globalAlpha = .55;
-  ctx.fillText(fmt(cur), p.x, by + W * .045);
-  ctx.textAlign = 'right'; ctx.fillText(fmt(dur), p.x + p.w, by + W * .045);
+  ctx.beginPath(); ctx.arc(p.x + p.w * r, by, u * .012, 0, Math.PI * 2); ctx.fill();
+  ctx.font = font(500, u * .024); ctx.fillStyle = S.fg; ctx.globalAlpha = .55; ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left'; ctx.fillText(fmt(cur), p.x, by + u * .045);
+  ctx.textAlign = 'right'; ctx.fillText(fmt(dur), p.x + p.w, by + u * .045);
   ctx.globalAlpha = 1;
+}
 
-  const cx = p.x + p.w / 2, cy = p.y + p.h * .84, s = W * .03;
-  if (S.under === 'eq') { drawEq(p.x, cy, p.w, W * .085, W); return; }
-  ctx.fillStyle = fg;
+function drawUnder(p, u) {
+  const cx = p.x + p.w / 2, cy = p.y + p.h * .84, s = u * .03;
+  if (S.under === 'eq') { drawEq(p.x, cy, p.w, u * .085); return; }
+  ctx.fillStyle = S.fg;
   ctx.fillRect(cx - s * 3.6, cy - s * .65, s * .2, s * 1.3); tri(cx - s * 3, cy, s * 1.1, -1);
   ctx.fillRect(cx - s * .55, cy - s * .8, s * .38, s * 1.6); ctx.fillRect(cx + s * .17, cy - s * .8, s * .38, s * 1.6);
   tri(cx + s * 3, cy, s * 1.1, 1); ctx.fillRect(cx + s * 3.4, cy - s * .65, s * .2, s * 1.3);
 }
 
 /* 이퀄라이저: 노래가 나오면 소리에 맞춰 움직이고, 멈춰 있으면 잔잔한 모양 */
-function drawEq(x, cy, w, maxH, W) {
+function drawEq(x, cy, w, maxH) {
   const playing = analyser && !audio.paused;
   if (playing) analyser.getByteFrequencyData(freq);
   const t = performance.now() / 1000;
@@ -385,6 +639,39 @@ function drawEq(x, cy, w, maxH, W) {
   }
 }
 
+/* 가사: 그릴 줄 목록 [{text,size,alpha,weight}] */
+function lyricRows(u, clean) {
+  const { synced, lines } = getLrc();
+  if (!lines.length) return clean ? [] : [{ text: '가사 탭에서 가사를 넣어 주세요', size: u * .03, alpha: .35, weight: 500 }];
+  const W8 = S.lyrWeight;
+  if (!synced) return lines.map(l => ({ text: l.text, size: u * .034, alpha: 1, weight: W8 }));
+  const cur = (rec || previewing ? audio.currentTime : S.start) + .05;
+  let i = -1; for (let k = 0; k < lines.length; k++) { if (lines[k].t <= cur) i = k; else break; }
+  const rows = [];
+  if (i < 0) { rows.push({ text: '♪', size: u * .042, alpha: 1, weight: W8 }); if (S.lyrMode === 'two') rows.push({ text: lines[0].text, size: u * .03, alpha: .45, weight: W8 }); return rows; }
+  const L1 = lines[i];
+  rows.push({ text: L1.text || '♪', size: u * .042, alpha: 1, weight: W8 });
+  if (L1.tr) rows.push({ text: L1.tr, size: u * .028, alpha: .75, weight: Math.max(300, W8 - 200) });
+  if (S.lyrMode === 'two' && lines[i + 1]) rows.push({ text: lines[i + 1].text, size: u * .03, alpha: .4, weight: W8 });
+  return rows;
+}
+function drawLyrics(l, clean) {
+  const u = l.u, rows = lyricRows(u, clean);
+  const color = S.lyrColor === 'auto' ? (l.lyr.light ? '#ffffff' : S.fg) : S.lyrColor;
+  let w = u * .3, h = 0;
+  rows.forEach(r => { ctx.font = font(r.weight, r.size); w = Math.max(w, ctx.measureText(r.text).width); h += r.size * 1.45; });
+  h = Math.max(h, u * .05);
+  const box = { x: l.lyr.x - w / 2, y: l.lyr.y - h / 2, w, h };
+  widget('lyr', box, () => {
+    const a = S.w.lyr.align, x = a === 'left' ? box.x : a === 'right' ? box.x + box.w : box.x + box.w / 2;
+    ctx.textAlign = a; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+    if (isLight(color)) { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = u * .012; }
+    let y = box.y;
+    rows.forEach(r => { ctx.font = font(r.weight, r.size); ctx.globalAlpha = r.alpha; ctx.fillText(r.text, x, y + r.size * .725); y += r.size * 1.45; });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  });
+}
+
 function elBox(e) {
   ctx.font = font(e.weight, e.size);
   const lines = String(e.text).split('\n'), lh = e.size * 1.3;
@@ -399,30 +686,37 @@ function drawEl(e) {
 }
 
 function draw() {
-  const l = L(), W = l.W, H = l.H;
+  const l = L(), W = l.W, H = l.H, u = l.u, p = l.player;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const clean = exporting || !!rec;
+  boxes = [];
   ctx.globalAlpha = 1; ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
 
   let el = 0;
   if (rec) el = Math.max(0, audio.currentTime - S.start);
   const tz = rec && S.motion ? 1 + .07 * Math.min(1, el / rec.len) : 1;
-
+  if (S.layout === 'card' && S.bgMode === 'blur' && photo) drawBlurBg(W, H, tz);
+  if (S.layout === 'card' && S.bgMode === 'grad') drawGrad(W, H);
+  if (S.hud) drawHud(W, H, u);
+  if (l.vin) drawVinyl(l.vin);
   drawPhoto(l.frame, tz, clean);
-  if (l.player) {
-    if (S.layout === 'full') {
-      const g = ctx.createLinearGradient(0, H * .5, 0, H);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
-      ctx.fillStyle = g; ctx.fillRect(0, H * .5, W, H * .5);
-    }
-    drawPlayer(l.player, l.u, el);
+
+  if (S.layout === 'full' && hasPlayer()) {
+    const g = ctx.createLinearGradient(0, H * .5, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+    ctx.fillStyle = g; ctx.fillRect(0, H * .5, W, H * .5);
   }
+  if (S.vis.title) widget('title', { x: p.x, y: p.y, w: p.w, h: p.h * .4 }, () => drawTitle(p, u));
+  if (S.vis.bar) widget('bar', { x: p.x, y: p.y + p.h * .44, w: p.w, h: p.h * .26 }, () => drawBar(p, u));
+  if (S.vis.eq) widget('eq', { x: p.x, y: p.y + p.h * .72, w: p.w, h: p.h * .24 }, () => drawUnder(p, u));
+  if (S.vis.lyr) drawLyrics(l, clean);
   S.els.forEach(drawEl);
 
   if (!clean && sel) {
-    const e = S.els.find(x => x.id === sel);
-    if (e) {
-      const b = elBox(e);
+    let b = null;
+    if (sel.startsWith('w:')) b = boxes.find(x => x.key === sel.slice(2));
+    else { const e = S.els.find(x => x.id === sel); if (e) { const eb = elBox(e); b = { x: eb.x, y: eb.y, w: eb.w, h: eb.h }; } }
+    if (b) {
       ctx.save(); ctx.setLineDash([12, 9]); ctx.lineWidth = 3; ctx.strokeStyle = '#3b82f6';
       ctx.strokeRect(b.x - 14, b.y - 14, b.w + 28, b.h + 28); ctx.restore();
     }
@@ -446,22 +740,29 @@ function pt(ev) {
   const r = cv.getBoundingClientRect();
   return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height };
 }
+const inBox = (p, b, pad) => p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad;
 cv.addEventListener('pointerdown', ev => {
   if (rec) return;
   const p = pt(ev); cv.setPointerCapture(ev.pointerId);
-  let hit = null;
+  drag = null;
   for (let i = S.els.length - 1; i >= 0; i--) {
-    const b = elBox(S.els[i]);
-    if (p.x >= b.x - 24 && p.x <= b.x + b.w + 24 && p.y >= b.y - 24 && p.y <= b.y + b.h + 24) { hit = S.els[i]; break; }
+    if (inBox(p, elBox(S.els[i]), 24)) {
+      const e = S.els[i]; sel = e.id; drag = { type: 'el', e, ox: p.x - e.x, oy: p.y - e.y }; break;
+    }
   }
-  if (hit) {
-    sel = hit.id; drag = { type: 'el', e: hit, ox: p.x - hit.x, oy: p.y - hit.y };
-    showTab('el');
-  } else {
+  if (!drag) {
+    for (let i = boxes.length - 1; i >= 0; i--) {
+      if (inBox(p, boxes[i], 16)) {
+        const k = boxes[i].key; sel = 'w:' + k;
+        drag = { type: 'w', k, sx: p.x, sy: p.y, dx: S.w[k].dx, dy: S.w[k].dy }; break;
+      }
+    }
+  }
+  if (drag) showTab('el');
+  else {
     sel = null;
     const f = L().frame;
-    if (photo && p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h)
-      drag = { type: 'ph', sx: p.x, sy: p.y, px: S.px, py: S.py };
+    if (photo && inBox(p, f, 0)) drag = { type: 'ph', sx: p.x, sy: p.y, px: S.px, py: S.py };
   }
   syncEditor();
 });
@@ -469,6 +770,7 @@ cv.addEventListener('pointermove', ev => {
   if (!drag) return;
   const p = pt(ev);
   if (drag.type === 'el') { drag.e.x = p.x - drag.ox; drag.e.y = p.y - drag.oy; }
+  else if (drag.type === 'w') { S.w[drag.k].dx = drag.dx + (p.x - drag.sx); S.w[drag.k].dy = drag.dy + (p.y - drag.sy); }
   else { S.px = drag.px + (p.x - drag.sx); S.py = drag.py + (p.y - drag.sy); }
 });
 const endDrag = () => { if (drag) { drag = null; save(); } };
@@ -483,47 +785,31 @@ function showTab(name) {
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 /* ---------- 공통 UI ---------- */
-function seg(id, key, cast, after) {
+function seg(id, get, set, after) {
   const box = $(id);
-  box.querySelectorAll('button').forEach(b => b.onclick = () => {
-    S[key] = cast ? cast(b.dataset.v) : b.dataset.v; save(); syncSeg(id, key); after && after();
-  });
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { set(b.dataset.v); save(); syncSegV(id, get()); after && after(); });
 }
-function syncSeg(id, key) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', String(S[key]) === b.dataset.v)); }
+function syncSegV(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', String(v) === b.dataset.v)); }
+const segK = (id, key, cast, after) => seg(id, () => S[key], v => S[key] = cast ? cast(v) : v, after);
 
-function colorRow(id, get, set) {
+function colorRow(id, get, set, withAuto) {
   const box = $(id); box.innerHTML = '';
+  if (withAuto) {
+    const a = document.createElement('button'); a.className = 'btn'; a.textContent = '자동'; a.style.padding = '6px 10px';
+    a.onclick = () => { set('auto'); save(); };
+    box.appendChild(a);
+  }
   PALETTE.forEach(c => {
     const d = document.createElement('div'); d.className = 'sw'; d.style.background = c;
     d.onclick = () => { set(c); pick.value = c; save(); };
     box.appendChild(d);
   });
-  const pick = document.createElement('input'); pick.type = 'color'; pick.value = get();
+  const pick = document.createElement('input'); pick.type = 'color';
+  const g = get(); pick.value = g && g.startsWith('#') ? g : '#111111';
   pick.oninput = () => { set(pick.value); save(); };
   box.appendChild(pick);
   return pick;
 }
-
-/* ---------- 사진 ---------- */
-function loadPhoto(file) {
-  if (!file || !file.type.startsWith('image/')) return;
-  const img = new Image();
-  img.onload = () => { photo = img; S.px = 0; S.py = 0; save(); $('#photoLabel').innerHTML = '✓ ' + file.name + '<br>다른 사진으로 바꾸려면 다시 눌러요'; };
-  img.src = URL.createObjectURL(file);
-}
-$('#photoInput').onchange = e => loadPhoto(e.target.files[0]);
-dropZone('#photoDrop', loadPhoto);
-$('#zoom').oninput = e => { S.zoom = +e.target.value; $('#zoomV').textContent = Math.round(S.zoom * 100) + '%'; save(); };
-$('#radius').oninput = e => { S.radius = +e.target.value; $('#radiusV').textContent = S.radius; save(); };
-$('#photoReset').onclick = () => { S.px = 0; S.py = 0; S.zoom = 1; $('#zoom').value = 1; $('#zoomV').textContent = '100%'; save(); };
-seg('#ratioSeg', 'ratio');
-seg('#layoutSeg', 'layout', null, () => {
-  $('#radiusBox').style.display = S.layout === 'card' ? '' : 'none';
-  if (S.layout === 'full' && S.fg === '#111111') { S.fg = '#ffffff'; S.accent = '#ffffff'; fgPick.value = '#ffffff'; accPick.value = '#ffffff'; }
-  if (S.layout === 'card' && S.fg === '#ffffff' && S.bg === '#ffffff') { S.fg = '#111111'; S.accent = '#111111'; fgPick.value = '#111111'; accPick.value = '#111111'; }
-  save();
-});
-
 function dropZone(id, fn) {
   const z = $(id);
   z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
@@ -531,12 +817,33 @@ function dropZone(id, fn) {
   z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); fn(e.dataTransfer.files[0]); });
 }
 
+/* ---------- 사진 ---------- */
+function loadPhoto(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const img = new Image();
+  img.onload = () => { photo = img; S.px = 0; S.py = 0; save(); $('#photoLabel').innerHTML = '✓ 사진을 넣었어요<br>다른 사진으로 바꾸려면 다시 눌러요'; };
+  img.src = URL.createObjectURL(file);
+}
+$('#photoInput').onchange = e => loadPhoto(e.target.files[0]);
+dropZone('#photoDrop', loadPhoto);
+$('#zoom').oninput = e => { S.zoom = +e.target.value; $('#zoomV').textContent = Math.round(S.zoom * 100) + '%'; save(); };
+$('#radius').oninput = e => { S.radius = +e.target.value; $('#radiusV').textContent = S.radius; save(); };
+$('#photoReset').onclick = () => { S.px = 0; S.py = 0; S.zoom = 1; $('#zoom').value = 1; $('#zoomV').textContent = '100%'; save(); };
+segK('#ratioSeg', 'ratio');
+segK('#layoutSeg', 'layout', null, () => {
+  $('#radiusBox').style.display = S.layout === 'card' ? '' : 'none';
+  if (S.layout === 'full' && S.fg === '#111111') { S.fg = '#ffffff'; S.accent = '#ffffff'; fgPick.value = '#ffffff'; accPick.value = '#ffffff'; }
+  if (S.layout === 'card' && S.fg === '#ffffff' && S.bg === '#ffffff') { S.fg = '#111111'; S.accent = '#111111'; fgPick.value = '#111111'; accPick.value = '#111111'; }
+  save();
+});
+
 /* ---------- 음악 ---------- */
 function loadAudio(file) {
   if (!file) return;
   stopPreview();
   audio.src = URL.createObjectURL(file);
-  $('#audioLabel').innerHTML = '✓ ' + file.name + '<br>다른 노래로 바꾸려면 다시 눌러요';
+  const label = $('#audioLabel'); label.textContent = '✓ ' + file.name;
+  label.appendChild(document.createElement('br')); label.appendChild(document.createTextNode('다른 노래로 바꾸려면 다시 눌러요'));
   const name = file.name.replace(/\.[^.]+$/, '');
   if (S.title === DEF.title || !S.title) {
     const parts = name.split(' - ');
@@ -556,9 +863,8 @@ dropZone('#audioDrop', loadAudio);
 $('#title').oninput = e => { S.title = e.target.value; save(); };
 $('#artist').oninput = e => { S.artist = e.target.value; save(); };
 $('#start').oninput = e => { S.start = +e.target.value; $('#startV').textContent = fmt(S.start); save(); if (previewing) audio.currentTime = S.start; };
-seg('#lenSeg', 'len', Number);
-seg('#underSeg', 'under');
-$('#showPlayer').onchange = e => { S.showPlayer = e.target.checked; save(); };
+segK('#lenSeg', 'len', Number);
+segK('#underSeg', 'under');
 
 function initAudio() {
   if (actx) return;
@@ -583,7 +889,20 @@ function stopPreview() {
 }
 $('#previewBtn').onclick = () => previewing ? stopPreview() : startPreview();
 
-/* ---------- 글·스티커 ---------- */
+/* ---------- 가사 ---------- */
+$('#lyrics').oninput = e => { S.lyrics = e.target.value; save(); };
+segK('#lyrModeSeg', 'lyrMode');
+$('#lyrWeight').onchange = e => { S.lyrWeight = +e.target.value; save(); };
+const lyrPick = colorRow('#lyrColors', () => S.lyrColor, c => S.lyrColor = c, true);
+
+/* ---------- 배치·글 ---------- */
+function syncVis() { document.querySelectorAll('#visBox button').forEach(b => b.classList.toggle('on', !!S.vis[b.dataset.k])); }
+document.querySelectorAll('#visBox button').forEach(b => b.onclick = () => {
+  S.vis[b.dataset.k] = !S.vis[b.dataset.k];
+  if (!S.vis[b.dataset.k] && sel === 'w:' + b.dataset.k) sel = null;
+  save(); syncVis(); syncEditor();
+});
+
 const stBox = $('#stickers');
 STICKERS.forEach(s => {
   const b = document.createElement('button'); b.textContent = s;
@@ -594,36 +913,66 @@ $('#addText').onclick = () => addEl({ text: '텍스트를 입력하세요', size
 
 function addEl(o) {
   const [W, H] = RATIOS[S.ratio];
-  const e = Object.assign({ id: 'e' + Date.now() + Math.random().toString(36).slice(2, 6), x: W / 2, y: H * .45, color: S.fg === '#ffffff' && S.layout === 'card' ? '#111111' : S.fg }, o);
+  const e = Object.assign({ x: W / 2, y: H * .45, color: S.fg === '#ffffff' && S.layout === 'card' ? '#111111' : S.fg }, o,
+    { id: 'e' + Date.now() + Math.random().toString(36).slice(2, 6) });
   S.els.push(e); sel = e.id; save(); syncEditor();
   if (o.size < 100) setTimeout(() => { $('#elText').focus(); $('#elText').select(); }, 50);
 }
 const cur = () => S.els.find(x => x.id === sel);
 let elPick;
 function syncEditor() {
-  const e = cur();
-  $('#editorEmpty').style.display = e ? 'none' : '';
+  const isW = sel && sel.startsWith('w:'), e = isW ? null : cur();
+  $('#editorEmpty').style.display = (isW || e) ? 'none' : '';
+  $('#wBody').style.display = isW ? 'flex' : 'none';
   $('#editorBody').style.display = e ? 'flex' : 'none';
-  if (!e) return;
-  $('#elText').value = e.text;
-  $('#elSize').value = e.size; $('#elSizeV').textContent = e.size;
-  $('#elWeight').value = e.weight;
-  elPick.value = e.color;
+  if (isW) {
+    const k = sel.slice(2), w = S.w[k];
+    $('#wName').textContent = NAMES[k];
+    $('#wSize').value = w.s; $('#wSizeV').textContent = Math.round(w.s * 100) + '%';
+    $('#wAlignBox').style.display = w.align ? '' : 'none';
+    if (w.align) syncSegV('#wAlignSeg', w.align);
+  }
+  if (e) {
+    $('#elText').value = e.text;
+    $('#elSize').value = e.size; $('#elSizeV').textContent = e.size;
+    $('#elWeight').value = e.weight;
+    elPick.value = e.color;
+  }
 }
+const curW = () => sel && sel.startsWith('w:') ? S.w[sel.slice(2)] : null;
+$('#wSize').oninput = ev => { const w = curW(); if (w) { w.s = +ev.target.value; $('#wSizeV').textContent = Math.round(w.s * 100) + '%'; save(); } };
+seg('#wAlignSeg', () => (curW() || {}).align, v => { const w = curW(); if (w) w.align = v; });
+$('#wReset').onclick = () => { const w = curW(); if (w) { const k = sel.slice(2); S.w[k] = W0()[k]; save(); syncEditor(); } };
+$('#wHide').onclick = () => { if (sel && sel.startsWith('w:')) { S.vis[sel.slice(2)] = false; sel = null; save(); syncVis(); syncEditor(); } };
+$('#layoutReset').onclick = () => { S.w = W0(); save(); syncEditor(); };
+
 $('#elText').oninput = ev => { const e = cur(); if (e) { e.text = ev.target.value; save(); } };
 $('#elSize').oninput = ev => { const e = cur(); if (e) { e.size = +ev.target.value; $('#elSizeV').textContent = e.size; save(); } };
 $('#elWeight').onchange = ev => { const e = cur(); if (e) { e.weight = +ev.target.value; save(); } };
 $('#elFront').onclick = () => { const e = cur(); if (e) { S.els = S.els.filter(x => x !== e).concat(e); save(); } };
 $('#elBack').onclick = () => { const e = cur(); if (e) { S.els = [e].concat(S.els.filter(x => x !== e)); save(); } };
-$('#elDup').onclick = () => { const e = cur(); if (e) addEl({ ...e, id: undefined, x: e.x + 40, y: e.y + 40 }); };
+$('#elDup').onclick = () => { const e = cur(); if (e) addEl({ text: e.text, size: e.size, weight: e.weight, color: e.color, x: e.x + 40, y: e.y + 40 }); };
 $('#elDel').onclick = () => { S.els = S.els.filter(x => x.id !== sel); sel = null; save(); syncEditor(); };
 
 /* ---------- 꾸미기 ---------- */
-colorRow('#bgColors', () => S.bg, c => S.bg = c);
+const bgPick = colorRow('#bgColors', () => S.bg, c => S.bg = c);
 const fgPick = colorRow('#fgColors', () => S.fg, c => S.fg = c);
 const accPick = colorRow('#accColors', () => S.accent, c => S.accent = c);
 elPick = colorRow('#elColors', () => '#111111', c => { const e = cur(); if (e) e.color = c; });
 $('#motion').onchange = e => { S.motion = e.target.checked; save(); };
+segK('#bgModeSeg', 'bgMode', null, () => $('#gradBox').style.display = S.bgMode === 'grad' ? 'flex' : 'none');
+const g1Pick = colorRow('#grad1Colors', () => S.grad1, c => S.grad1 = c);
+const g2Pick = colorRow('#grad2Colors', () => S.grad2, c => S.grad2 = c);
+segK('#gradDirSeg', 'gradDir');
+GRADS.forEach(([a, b]) => {
+  const d = document.createElement('div'); d.className = 'sw';
+  d.style.background = `linear-gradient(135deg, ${a}, ${b})`; d.style.width = '34px'; d.style.height = '34px';
+  d.onclick = () => { S.grad1 = a; S.grad2 = b; g1Pick.value = a; g2Pick.value = b; save(); };
+  $('#gradPresets').appendChild(d);
+});
+seg('#vinylSeg', () => S.vinyl ? 'on' : 'off', v => S.vinyl = v === 'on');
+$('#shadow').onchange = e => { S.shadow = e.target.checked; save(); };
+$('#hud').onchange = e => { S.hud = e.target.checked; save(); };
 
 /* ---------- 저장 ---------- */
 function download(blob, name) {
@@ -698,16 +1047,19 @@ $('#resetBtn').onclick = () => {
 
 /* ---------- 시작 ---------- */
 function syncAll() {
-  ['#ratioSeg:ratio', '#layoutSeg:layout', '#lenSeg:len', '#underSeg:under'].forEach(s => { const [i, k] = s.split(':'); syncSeg(i, k); });
+  syncSegV('#ratioSeg', S.ratio); syncSegV('#layoutSeg', S.layout); syncSegV('#lenSeg', S.len);
+  syncSegV('#underSeg', S.under); syncSegV('#lyrModeSeg', S.lyrMode);
   $('#zoom').value = S.zoom; $('#zoomV').textContent = Math.round(S.zoom * 100) + '%';
   $('#radius').value = S.radius; $('#radiusV').textContent = S.radius;
   $('#radiusBox').style.display = S.layout === 'card' ? '' : 'none';
   $('#title').value = S.title; $('#artist').value = S.artist;
   $('#start').value = S.start; $('#startV').textContent = fmt(S.start);
-  $('#showPlayer').checked = S.showPlayer; $('#motion').checked = S.motion;
-  fgPick.value = S.fg; accPick.value = S.accent;
-  document.querySelector('#bgColors input').value = S.bg;
-  syncEditor();
+  $('#lyrics').value = S.lyrics; $('#lyrWeight').value = S.lyrWeight;
+  $('#motion').checked = S.motion; $('#shadow').checked = S.shadow; $('#hud').checked = S.hud;
+  syncSegV('#bgModeSeg', S.bgMode); syncSegV('#gradDirSeg', S.gradDir);
+  $('#gradBox').style.display = S.bgMode === 'grad' ? 'flex' : 'none'; g1Pick.value = S.grad1; g2Pick.value = S.grad2; syncSegV('#vinylSeg', S.vinyl ? 'on' : 'off');
+  fgPick.value = S.fg; accPick.value = S.accent; bgPick.value = S.bg;
+  syncVis(); syncEditor();
 }
 syncAll();
 Promise.all([300, 400, 500, 600, 700, 800, 900].map(w => document.fonts.load(`${w} 40px Pretendard`).catch(() => {})))
