@@ -22,6 +22,7 @@ html,body{background:#000;font-family:Pretendard,sans-serif}
 [contenteditable]{outline:none;min-width:60px;min-height:1em}
 [contenteditable]:empty::before{content:'눌러서 입력';opacity:.35;font-size:14px;font-weight:400;letter-spacing:0}
 .cap [contenteditable]:empty::before{content:''}
+[contenteditable][style*="right:80px"]{text-align:right}
 [contenteditable]:focus{background:rgba(210,64,60,.18)}
 .sp{letter-spacing:.3em}
 .ln{position:absolute;height:1px;background:var(--ln)}
@@ -130,7 +131,7 @@ html,body{background:#000;font-family:Pretendard,sans-serif}
   <div class="a" style="right:80px;top:850px;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--dim)">7 / 7</div>
   <div class="a" style="left:80px;top:886px;width:600px;height:360px;border:1px solid var(--ln)"></div>
   <div class="br" style="left:92px;top:898px;width:576px;height:336px"><i style="border-color:var(--gy)"></i><i style="border-color:var(--gy)"></i><i style="border-color:var(--gy)"></i><i style="border-color:var(--gy)"></i></div>
-  <svg id="radar" class="a" style="left:80px;top:886px" width="600" height="360"></svg>
+  <canvas id="radar" class="a" style="left:80px;top:886px;width:600px;height:360px" width="1200" height="720"></canvas>
 
   <div class="a" style="left:710px;top:886px;width:410px;height:360px;background:rgba(18,18,20,.96)"></div>
   <div class="a" style="left:710px;top:926px;width:4px;height:60px;background:var(--red)"></div>
@@ -201,21 +202,23 @@ SINS.forEach(([ko],i)=>{
 // 레이더
 const NS='http://www.w3.org/2000/svg';
 function render(){
-  const svg=document.getElementById('radar');svg.innerHTML='';
+  const cv=document.getElementById('radar'),x=cv.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,600,360);
   const CX=300,CY=190,RAD=118;
   const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/7;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
-  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
-  for(let k=1;k<=7;k++){el('polygon',{points:[...Array(7)].map((_,i)=>pt(i,RAD*k/7).join(',')).join(' '),fill:'none',stroke:C.line,'stroke-width':2,'stroke-linejoin':'round'})}
-  for(let i=0;i<7;i++){const[x,y]=pt(i,RAD);el('line',{x1:CX,y1:CY,x2:x,y2:y,stroke:C.line,'stroke-width':2})}
+  x.lineJoin='round';x.lineWidth=2;x.strokeStyle=C.line;
+  for(let k=1;k<=7;k++){x.beginPath();for(let i=0;i<7;i++){const[p,q]=pt(i,RAD*k/7);i?x.lineTo(p,q):x.moveTo(p,q)}x.closePath();x.stroke()}
+  for(let i=0;i<7;i++){const[p,q]=pt(i,RAD);x.beginPath();x.moveTo(CX,CY);x.lineTo(p,q);x.stroke()}
   if(val.some(v=>v>0)){
     const pts=val.map((v,i)=>pt(i,RAD*v/7));
-    el('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:C.acc,'fill-opacity':.35,stroke:C.acc,'stroke-width':3,'stroke-linejoin':'round'});
-    pts.forEach(([x,y])=>el('circle',{cx:x,cy:y,r:5,fill:C.acc}));
+    x.beginPath();pts.forEach(([p,q],i)=>i?x.lineTo(p,q):x.moveTo(p,q));x.closePath();
+    x.globalAlpha=.35;x.fillStyle=C.acc;x.fill();x.globalAlpha=1;x.lineWidth=3;x.strokeStyle=C.acc;x.stroke();
+    x.fillStyle=C.acc;pts.forEach(([p,q])=>{x.beginPath();x.arc(p,q,5,0,7);x.fill()});
   }
   SINS.forEach(([ko,en],i)=>{
-    const[x,y]=pt(i,RAD+36);const anc=Math.abs(x-CX)<20?'middle':(x>CX?'start':'end');
-    el('text',{x,y:y-2,'text-anchor':anc,fill:C.txt,'font-size':17,'font-weight':600,'font-family':'Pretendard'}).textContent=ko;
-    el('text',{x,y:y+14,'text-anchor':anc,fill:'#9191a0','font-size':10,'font-weight':700,'letter-spacing':2,'font-family':'Pretendard'}).textContent=en;
+    const[p,q]=pt(i,RAD+36);x.textAlign=Math.abs(p-CX)<20?'center':(p>CX?'left':'right');
+    x.fillStyle=C.txt;x.font='600 17px Pretendard, sans-serif';x.fillText(ko,p,q-2);
+    x.fillStyle='#9191a0';x.font='700 10px Pretendard, sans-serif';
+    if('letterSpacing' in x)x.letterSpacing='2px';x.fillText(en,p,q+14);if('letterSpacing' in x)x.letterSpacing='0px';
   });
   // 미터 · 점수
   val.forEach((v,i)=>{meter(rowMeters[i],7,22,5,11,v);rowScores[i].textContent=`${v} / 7`});
@@ -259,12 +262,26 @@ function fit(){const s=Math.min(1,document.getElementById('wrap').clientWidth/12
 window.addEventListener('resize',fit);
 
 async function savePNG(){
+  if(typeof html2canvas==='undefined'){alert('저장 도구를 불러오지 못했어요. 새로고침 후 다시 눌러 주세요.');return}
+  const btn=document.querySelector('#ctrl button.main');const old=btn.textContent;btn.textContent='만드는 중…';btn.disabled=true;
   const t=sheet.style.transform;sheet.style.transform='none';sheet.classList.add('cap');document.activeElement&&document.activeElement.blur();
-  try{const c=await html2canvas(sheet,{backgroundColor:'#000',scale:2,useCORS:true});
-    const a=document.createElement('a');a.download='zero-file.png';a.href=c.toDataURL('image/png');a.click();}
-  finally{sheet.style.transform=t;sheet.classList.remove('cap')}
+  try{
+    const c=await html2canvas(sheet,{backgroundColor:'#000',scale:1.5,useCORS:true});
+    const url=c.toDataURL('image/png');
+    // 공유 시트 (아이폰 사진 저장) 먼저 시도
+    try{const blob=await (await fetch(url)).blob();const file=new File([blob],'zero-file.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){}
+    showResult(url);
+  }catch(e){alert('저장 중 문제가 생겼어요: '+e.message)}
+  finally{sheet.style.transform=t;sheet.classList.remove('cap');btn.textContent=old;btn.disabled=false}
+}
+function showResult(url){
+  let m=document.getElementById('resm');
+  if(!m){m=document.createElement('div');m.id='resm';m.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);overflow:auto;padding:16px;text-align:center;color:#ddd;font-size:14px';document.body.appendChild(m)}
+  m.innerHTML='<div style="margin:6px 0 12px">이미지를 <b>길게 눌러서</b> 사진에 저장하세요</div><img style="max-width:100%;border:1px solid #333" src="'+url+'"><div style="margin:14px 0"><a download="zero-file.png" href="'+url+'" style="color:#fff;margin-right:16px">다운로드</a><button onclick="this.closest(\'#resm\').remove()" style="background:#222;color:#eee;border:1px solid #444;padding:8px 14px;border-radius:6px">닫기</button></div>';
 }
 load();applyColors();applyBg();render();fit();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
 </script>
 </body>
 </html>
