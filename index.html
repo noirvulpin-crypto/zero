@@ -270,7 +270,9 @@ async function savePNG(){
     const url=c.toDataURL('image/png');
     // 공유 시트 (아이폰 사진 저장) 먼저 시도
     try{const blob=await (await fetch(url)).blob();const file=new File([blob],'zero-file.png',{type:'image/png'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){}
+      const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+      if(!mobile){const a=document.createElement('a');a.download='zero-file.png';a.href=url;document.body.appendChild(a);a.click();a.remove();return}
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
     showResult(url);
   }catch(e){alert('저장 중 문제가 생겼어요: '+e.message)}
   finally{sheet.style.transform=t;sheet.classList.remove('cap');btn.textContent=old;btn.disabled=false}
